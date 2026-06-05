@@ -121,10 +121,10 @@ function Save-HtmlReport {
         }
 
         $statusClass = switch ($statusFinal) {
-            'CONTAINED'           { 'status-success' }
-            'PARTIAL CONTAINMENT' { 'status-warn' }
-            'CONTAINMENT FAILED'  { 'status-fail' }
-            default               { 'status-neutral' }
+            'CONTAINED'           { 's-ok' }
+            'PARTIAL CONTAINMENT' { 's-warn' }
+            'CONTAINMENT FAILED'  { 's-fail' }
+            default               { 's-none' }
         }
 
         $rows = foreach ($r in $script:ActionResults) {
@@ -148,152 +148,160 @@ function Save-HtmlReport {
 "@
         }
 
-        $dragonHtml = @'
-<pre class="dragon">
-                                              /===-_---~~~~~~~~~------____
-                                             |===-~___                _,-'
-                  -==\\                         //~~\\   ~~~~---.___.-~~
-              ______-==|                         | |  \\           _-~`
-        __--~~~  ,-/-==\\                        | |   `\        ,'
-     _-~       /'    |  \\                      / /      \      /
-   .'        /       |   \\                   /' /        \   /'
-  /  ____  /         |    \\.__/-~~ ~ \ _ _/'  /          \/
- /-'~    ~~~~~---__  |     ~-/~         ( )   /'        _--~`
-                   \_|      /        _) | ;  ),   __--~~
-                     '~~--_/      _-~/- |/ \   '-~ \
-                    {\__--_/}    / \\_>-|)<__\      \
-                    /'   (_/  _-~  | |__>--<__|      |
-                   |   _/) )-~     | |__>--<__|      |
-                   / /~ ,_/       / /__>---<__/      |
-                  o-o _//        /-~_>---<__-~      /
-                  (^(~          /~_>---<__-      _-~
-                 ,/|           /__>--<__/     _-~
-              ,//('(          |__>--<__|     /
-             ( ( '))          |__>--<__|    |
-          `-)) )) (           |__>--<__|    |
-         ,/,'//( (             \__>--<__\    \
-       ,( ( ((, ))              ~-__>--<_~-_  ~--____---~
-     `~/  )` ) ,/|                 ~-_~>--<_/-__       __-~
-   ._-~//( )/ )) `                    ~~-'_/_/ /~~~~~~~__--~
-    ;'( ')/ ,)(                              ~~~~~~~~~~
-   ' ') '( (/
-     '   '  `
-</pre>
-'@
-
         $html = @"
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>DRAKE - Incident Response Report</title>
+<title>DRAKE — $safeIncidentId</title>
 <style>
-    body { background: #0b0f14; color: #e5e7eb; font-family: Segoe UI, Arial, sans-serif; margin: 0; padding: 0; }
-    .container { max-width: 1600px; margin: 0 auto; padding: 24px; }
-    .hero { background: linear-gradient(135deg, #121821 0%, #0f131a 100%); border: 1px solid #243041; border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 0 25px rgba(0,0,0,0.35); }
-    .hero-top { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; justify-content: space-between; }
-    .brand { flex: 1; min-width: 420px; }
-    .logo { font-size: 34px; font-weight: 900; letter-spacing: 2px; color: #ff4d4f; margin-bottom: 8px; }
-    .tagline { color: #93a0b3; font-size: 14px; margin-bottom: 10px; }
-    .dragon { color: #ff5a5a; background: #0b0f14; border: 1px solid #1f2937; border-radius: 12px; padding: 14px; overflow-x: auto; font-family: Consolas, monospace; font-size: 11px; line-height: 1.05; white-space: pre; box-shadow: inset 0 0 14px rgba(255,77,79,0.08); }
-    .badge { display: inline-block; padding: 10px 16px; border-radius: 999px; font-weight: bold; margin-top: 12px; font-size: 13px; }
-    .status-success { background: #163a24; color: #8df7a7; }
-    .status-warn { background: #4f3b12; color: #ffd166; }
-    .status-fail { background: #4a1f1f; color: #ff8b8b; }
-    .status-neutral { background: #283241; color: #dce3ed; }
-    .meta { min-width: 320px; background: #0b0f14; border: 1px solid #243041; border-radius: 12px; padding: 16px; }
-    .meta h3 { margin: 0 0 12px 0; color: #f3f4f6; font-size: 16px; }
-    .meta table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .meta td { padding: 8px 6px; border-bottom: 1px solid #1d2530; vertical-align: top; }
-    .meta td:first-child { width: 130px; color: #93a0b3; font-weight: 600; }
-    .section-title { font-size: 22px; font-weight: 800; margin: 26px 0 14px 0; color: #f8fafc; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .card { background: #121821; border: 1px solid #243041; border-radius: 14px; padding: 18px; box-shadow: 0 0 18px rgba(0,0,0,0.18); }
-    .card .label { color: #93a0b3; font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
-    .card .value { color: #ffffff; font-size: 28px; font-weight: 800; }
-    .card .small { color: #cbd5e1; font-size: 14px; font-weight: 600; }
-    .timeline { background: #121821; border: 1px solid #243041; border-radius: 14px; padding: 18px; margin-bottom: 20px; }
-    .timeline ul { margin: 0; padding-left: 18px; }
-    .timeline li { margin-bottom: 8px; color: #dbe2ea; }
-    table.report { width: 100%; border-collapse: collapse; background: #121821; border: 1px solid #243041; border-radius: 14px; overflow: hidden; box-shadow: 0 0 18px rgba(0,0,0,0.18); }
-    table.report th { background: #1a2330; color: #f8fafc; text-align: left; padding: 12px; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; position: sticky; top: 0; z-index: 1; }
-    table.report td { padding: 11px 12px; border-top: 1px solid #243041; font-size: 13px; vertical-align: top; }
-    table.report tr.ok td { background: #0f1f14; }
-    table.report tr.fail td { background: #2a1717; }
-    table.report tr.warn td { background: #3a2f0a; }
-    .footer { margin-top: 24px; color: #93a0b3; font-size: 12px; line-height: 1.6; }
-    .mono { font-family: Consolas, monospace; word-break: break-all; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background: #0d0d0d;
+    color: #c0c0c0;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    padding: 24px;
+}
+.wrap { max-width: 1400px; margin: 0 auto; }
+
+.hdr {
+    border: 1px solid #2a2a2a;
+    background: #111;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+}
+.hdr-title {
+    color: #39ff14;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+}
+.status {
+    display: inline-block;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+.s-ok   { background: #0a1f0a; color: #39ff14; border: 1px solid #1a4a1a; }
+.s-warn { background: #1f1800; color: #ffcc00; border: 1px solid #4a3c00; }
+.s-fail { background: #1f0808; color: #ff4444; border: 1px solid #4a1818; }
+.s-none { background: #1a1a1a; color: #666;    border: 1px solid #333; }
+
+.kv { display: grid; grid-template-columns: 160px 1fr; row-gap: 3px; }
+.kv .k { color: #555; }
+.kv .v { color: #c0c0c0; }
+.kv .vm { color: #888; word-break: break-all; }
+
+.summary {
+    border: 1px solid #2a2a2a;
+    background: #111;
+    padding: 10px 20px;
+    margin-bottom: 16px;
+    color: #666;
+}
+.summary span { margin-right: 28px; }
+.summary .n  { color: #c0c0c0; }
+.summary .ok { color: #39ff14; }
+.summary .fl { color: #ff4444; }
+
+.sec {
+    color: #39ff14;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-bottom: 1px solid #222;
+    padding-bottom: 5px;
+    margin: 18px 0 8px 0;
+}
+
+table.t { width: 100%; border-collapse: collapse; }
+table.t th {
+    background: #111;
+    color: #555;
+    text-align: left;
+    padding: 5px 10px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid #2a2a2a;
+    white-space: nowrap;
+}
+table.t td {
+    padding: 4px 10px;
+    border-bottom: 1px solid #161616;
+    color: #a0a0a0;
+    font-size: 12px;
+    vertical-align: top;
+}
+table.t tr.ok   td { background: #0a130a; }
+table.t tr.fail td { background: #160808; }
+table.t tr.warn td { background: #141000; }
+table.t tr:hover td { background: #1a1a1a; }
+
+.ftr {
+    margin-top: 20px;
+    color: #2a2a2a;
+    font-size: 11px;
+    border-top: 1px solid #1a1a1a;
+    padding-top: 8px;
+}
+.mono { font-family: Consolas, 'Courier New', monospace; word-break: break-all; }
 </style>
 </head>
 <body>
-<div class="container">
-    <div class="hero">
-        <div class="hero-top">
-            <div class="brand">
-                <div class="logo">DRAKE</div>
-                <div class="tagline">Hunt & Kill Session Tool | CSIRT / Incident Response</div>
-                $dragonHtml
-                <div class="badge $statusClass">$statusFinal</div>
-            </div>
+<div class="wrap">
 
-            <div class="meta">
-                <h3>Contexto da Execução</h3>
-                <table>
-                    <tr><td>Ferramenta</td><td>DRAKE v$SCRIPT_VER</td></tr>
-                    <tr><td>Incident ID</td><td>$(Convert-ToHtmlSafe $safeIncidentId)</td></tr>
-                    <tr><td>Analyst</td><td>$(Convert-ToHtmlSafe $safeAnalyst)</td></tr>
-                    <tr><td>Reason</td><td>$(Convert-ToHtmlSafe $safeReason)</td></tr>
-                    <tr><td>Executor</td><td>$(Convert-ToHtmlSafe "$env:USERDOMAIN\$env:USERNAME")</td></tr>
-                    <tr><td>Origem</td><td>$(Convert-ToHtmlSafe $env:COMPUTERNAME)</td></tr>
-                    <tr><td>Grupos AD</td><td>$(Convert-ToHtmlSafe (Get-ConfiguredAdGroupsText))</td></tr>
-                    <tr><td>Gerado em</td><td>$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')</td></tr>
-                    <tr><td>Dry-Run</td><td>$(if ($script:DryRun) { 'Yes' } else { 'No' })</td></tr>
-                    <tr><td>Fallback WMI</td><td>$(if ($script:AllowProcessTerminateFallback) { 'Enabled' } else { 'Disabled' })</td></tr>
-                    <tr><td>TXT Log</td><td class="mono">$(Convert-ToHtmlSafe $script:LOG_FILE)</td></tr>
-                    <tr><td>JSON</td><td class="mono">$(Convert-ToHtmlSafe $script:JSON_FILE)</td></tr>
-                </table>
-            </div>
+    <div class="hdr">
+        <div class="hdr-title">DRAKE v$SCRIPT_VER
+            <span class="status $statusClass">$statusFinal</span>
+        </div>
+        <div class="kv">
+            <span class="k">incident_id</span><span class="v">$(Convert-ToHtmlSafe $safeIncidentId)</span>
+            <span class="k">analyst</span><span class="v">$(Convert-ToHtmlSafe $safeAnalyst)</span>
+            <span class="k">executor</span><span class="v">$(Convert-ToHtmlSafe "$env:USERDOMAIN\$env:USERNAME") @ $(Convert-ToHtmlSafe $env:COMPUTERNAME)</span>
+            <span class="k">reason</span><span class="v">$(Convert-ToHtmlSafe $safeReason)</span>
+            <span class="k">generated</span><span class="v">$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')</span>
+            <span class="k">dry_run</span><span class="v">$(if ($script:DryRun) { 'Yes' } else { 'No' })</span>
+            <span class="k">wmi_fallback</span><span class="v">$(if ($script:AllowProcessTerminateFallback) { 'Enabled' } else { 'Disabled' })</span>
+            <span class="k">ad_groups</span><span class="v">$(Convert-ToHtmlSafe (Get-ConfiguredAdGroupsText))</span>
+            <span class="k">servers_loaded</span><span class="v">$(@($script:Servidores).Count)</span>
+            <span class="k">log</span><span class="vm mono">$(Convert-ToHtmlSafe $script:LOG_FILE)</span>
+            <span class="k">json</span><span class="vm mono">$(Convert-ToHtmlSafe $script:JSON_FILE)</span>
         </div>
     </div>
 
-    <div class="section-title">Resumo Executivo</div>
-    <div class="grid">
-        <div class="card"><div class="label">Total de Ações</div><div class="value">$totalActions</div></div>
-        <div class="card"><div class="label">Sucessos</div><div class="value">$successCount</div></div>
-        <div class="card"><div class="label">Falhas</div><div class="value">$failureCount</div></div>
-        <div class="card"><div class="label">Kills OK</div><div class="value">$killSuccessCount</div></div>
-        <div class="card"><div class="label">Kills Falhos</div><div class="value">$killFailureCount</div></div>
-        <div class="card"><div class="label">Usuários Alvo</div><div class="value">$distinctUsers</div></div>
-        <div class="card"><div class="label">Servidores Impactados</div><div class="value">$distinctHosts</div></div>
-        <div class="card"><div class="label">Métodos Utilizados</div><div class="small">$(Convert-ToHtmlSafe $methodsUsed)</div></div>
+    <div class="summary">
+        <span>actions <span class="n">$totalActions</span></span>
+        <span>success <span class="ok">$successCount</span></span>
+        <span>failed <span class="fl">$failureCount</span></span>
+        <span>kills <span class="n">$(@($killActions).Count)</span></span>
+        <span>kill_ok <span class="ok">$killSuccessCount</span></span>
+        <span>kill_fail <span class="fl">$killFailureCount</span></span>
+        <span>targets <span class="n">$distinctUsers</span></span>
+        <span>hosts <span class="n">$distinctHosts</span></span>
+        <span>methods <span class="n">$(Convert-ToHtmlSafe $methodsUsed)</span></span>
     </div>
 
-    <div class="section-title">Atores e Linha de Contexto</div>
-    <div class="timeline">
-        <ul>
-            <li><strong>Analista responsável:</strong> $(Convert-ToHtmlSafe $safeAnalyst)</li>
-            <li><strong>Executor técnico:</strong> $(Convert-ToHtmlSafe "$env:USERDOMAIN\$env:USERNAME")</li>
-            <li><strong>Incidente:</strong> $(Convert-ToHtmlSafe $safeIncidentId)</li>
-            <li><strong>Motivo da ação:</strong> $(Convert-ToHtmlSafe $safeReason)</li>
-            <li><strong>Status final:</strong> $statusFinal</li>
-        </ul>
-    </div>
-
-    <div class="section-title">Ações Detalhadas</div>
-    <table class="report">
+    <div class="sec">actions</div>
+    <table class="t">
         <thead>
             <tr>
-                <th>Timestamp</th>
-                <th>Actor</th>
-                <th>User</th>
-                <th>Server</th>
-                <th>Session ID</th>
-                <th>Session Type</th>
-                <th>Action</th>
-                <th>Method</th>
-                <th>Result</th>
-                <th>Detail</th>
-                <th>Dry-Run</th>
+                <th>timestamp</th>
+                <th>actor</th>
+                <th>user</th>
+                <th>server</th>
+                <th>sid</th>
+                <th>type</th>
+                <th>action</th>
+                <th>method</th>
+                <th>result</th>
+                <th>detail</th>
+                <th>dry</th>
             </tr>
         </thead>
         <tbody>
@@ -301,10 +309,8 @@ function Save-HtmlReport {
         </tbody>
     </table>
 
-    <div class="footer">
-        Relatório gerado automaticamente por DRAKE - Hunt & Kill Session Tool.<br>
-        Este documento foi produzido para fins de resposta a incidentes, rastreabilidade operacional e evidência técnica.
-    </div>
+    <div class="ftr">DRAKE v$SCRIPT_VER — $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')</div>
+
 </div>
 </body>
 </html>
@@ -338,22 +344,22 @@ function Save-HtmlReport {
 
             $privSection = @"
 
-    <div class="section-title">Grupos Privilegiados — Estado Atual</div>
-    <div class="grid">
-        <div class="card"><div class="label">Membros Encontrados</div><div class="value">$($script:PrivGroupResults.Count)</div></div>
-        <div class="card"><div class="label">Adicionados Recentemente</div><div class="value" style="color:$(if($recentes -gt 0){'#ffd166'}else{'#8df7a7'})">$recentes</div></div>
-        <div class="card"><div class="label">Contas Desabilitadas</div><div class="value" style="color:$(if($desativ -gt 0){'#ff8b8b'}else{'#8df7a7'})">$desativ</div></div>
+    <div class="sec">privileged groups</div>
+    <div class="summary">
+        <span>members <span class="n">$($script:PrivGroupResults.Count)</span></span>
+        <span>added_recently <span class="$(if($recentes -gt 0){'fl'}else{'ok'})">$recentes</span></span>
+        <span>disabled_accounts <span class="$(if($desativ -gt 0){'fl'}else{'ok'})">$desativ</span></span>
     </div>
-    <table class="report">
+    <table class="t">
         <thead>
             <tr>
-                <th>Usuário</th>
-                <th>Display Name</th>
-                <th>Grupo</th>
-                <th>Tipo</th>
-                <th>Ativo</th>
-                <th>Recente</th>
-                <th>Adicionado em</th>
+                <th>user</th>
+                <th>display name</th>
+                <th>group</th>
+                <th>type</th>
+                <th>enabled</th>
+                <th>recent</th>
+                <th>added</th>
             </tr>
         </thead>
         <tbody>
@@ -361,7 +367,7 @@ function Save-HtmlReport {
         </tbody>
     </table>
 "@
-            $html = $html -replace '(?s)(\s*<div class="footer">)', "$privSection`n`$1"
+            $html = $html -replace '(?s)(\s*<div class="ftr">)', "$privSection`n`$1"
         }
 
         $html | Out-File -FilePath $script:HTML_FILE -Encoding UTF8
