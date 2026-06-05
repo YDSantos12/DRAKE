@@ -1,0 +1,14 @@
+src/Config.ps1
+
+Logs/
+Reports/
+*.log
+*.json
+!package.json
+
+*.pssproj
+*.suo
+
+.DS_Store
+Thumbs.db
+desktop.ini
